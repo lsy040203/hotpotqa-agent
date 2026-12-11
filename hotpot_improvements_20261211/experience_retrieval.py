@@ -7,7 +7,7 @@ from collections import Counter
 from dataclasses import dataclass
 import math
 
-from .state import ACTION, tokens
+from .evidence_state import ACTION, tokens
 
 
 @dataclass(frozen=True)

@@ -2,6 +2,33 @@
 
 HotpotQA 动态多轮搜索、阅读状态、经验检索与短指导的实验代码。
 
+## 目录导航
+
+**本阶段改进代码统一放在 [`hotpot_improvements_20261211/`](hotpot_improvements_20261211/README.md)。** 日期表示阶段版本，Python 文件使用英文功能名，便于导入和服务器运行。
+
+| 目录 | 用途 |
+| --- | --- |
+| `hotpot_improvements_20261211/` | 本轮实现、检查和回放报告；后续修改从这里开始 |
+| `docs/` | 历史运行说明、基准记录和目录迁移说明 |
+| `scripts/` | 本地构建、下载和解压准备脚本 |
+| `references/` | 本地文章原始 HTML，正文不上传 Git |
+| `archives/` | 本地官方源码压缩归档，压缩包不上传 Git |
+| `official-source/` | 官方 starter 和数据，保留原路径，本地使用 |
+| `experiments/` | 设计合同、数据划分及历史实验，保留原路径 |
+| `deliverables/` | 旧阶段交付快照，本地保留；不作为当前开发目录 |
+
+完整文件用途和新旧路径对应见 [`docs/folder_organization.md`](docs/folder_organization.md)。
+
+## 本阶段运行入口
+
+在项目根目录的 PowerShell 中执行：
+
+```powershell
+.\hotpot_improvements_20261211\run_checks.ps1
+```
+
+默认仅运行 19 项离线检查；加 `-Replay` 同时回放 1,000 条本地公开轨迹。均不调用模型，不启动服务器评测。Python 默认路径为 `D:/Users/anaconda_ts/python.exe`，可用 `-PythonPath` 指定其它解释器。
+
 ## 当前基线
 
 - `experiments/hotpot_state_design_20261211/`：划分脚本、状态与监督 schema、40 维特征规格、技能规格和既有检查记录。

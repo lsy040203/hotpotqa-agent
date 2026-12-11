@@ -4,10 +4,10 @@ import json
 from pathlib import Path
 import unittest
 
-from .features import extract
-from .state import DynamicState, effective_terms, signature
+from .dynamic_features import extract
+from .evidence_state import DynamicState, effective_terms, signature
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def search(query='Cedar Museum', docs=None):

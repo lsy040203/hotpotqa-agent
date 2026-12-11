@@ -1,10 +1,10 @@
 import json
 import unittest
 
-from .experience import ExperienceIndex
-from .guidance import ShortGuidance
-from .state import DynamicState
-from .test_state_features import search, read
+from .experience_retrieval import ExperienceIndex
+from .short_guidance import ShortGuidance
+from .evidence_state import DynamicState
+from .test_evidence_state_features import search, read
 
 
 def corpus():

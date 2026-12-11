@@ -1,5 +1,5 @@
 """Ordered 40-dimensional contract; only the current state is accepted."""
-from .state import alias, tokens, signature, comparison
+from .evidence_state import alias, tokens, signature, comparison
 
 VERSION = 'hotpot-dynamic-features-v1-draft'
 

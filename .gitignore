@@ -6,7 +6,15 @@
 /experiments/*
 !/experiments/hotpot_state_design_20261211/
 !/experiments/server_qwen_20261208/
-!/experiments/hotpot_dynamic_v1/
+!/hotpot_improvements_20261211/
+!/docs/
+!/scripts/
+!/references/
+/references/*
+!/references/README.md
+!/archives/
+/archives/*
+!/archives/README.md
 /experiments/hotpot_state_design_20261211/*
 !/experiments/hotpot_state_design_20261211/*.py
 !/experiments/hotpot_state_design_20261211/*.md

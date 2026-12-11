@@ -6,12 +6,12 @@ import json
 from pathlib import Path
 import time
 
-from .experience import ExperienceIndex
-from .features import extract
-from .guidance import ShortGuidance
-from .state import ACK, ACTION, DynamicState
+from .experience_retrieval import ExperienceIndex
+from .dynamic_features import extract
+from .short_guidance import ShortGuidance
+from .evidence_state import ACK, ACTION, DynamicState
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 DEFAULT = ROOT/'official-source/wsdm2027-cup.github.io-main/starter-kit/data/hotpotqa/trajectories.jsonl'
 
 
@@ -165,7 +165,7 @@ def run(path,output,limit=None):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--trajectories',type=Path,default=DEFAULT)
-    parser.add_argument('--output',type=Path,default=Path(__file__).with_name('replay_report.json'))
+    parser.add_argument('--output',type=Path,default=Path(__file__).parent/'reports/public_1000_replay_report.json')
     parser.add_argument('--limit',type=int)
     args=parser.parse_args()
     result=run(args.trajectories,args.output,args.limit)

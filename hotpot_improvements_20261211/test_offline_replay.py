@@ -4,9 +4,9 @@ from pathlib import Path
 import sys
 import unittest
 
-from .replay import normalize_step, check_invariants, DEFAULT
-from .state import DynamicState, effective_terms
-from .test_state_features import search, read, ROOT
+from .offline_replay import normalize_step, check_invariants, DEFAULT
+from .evidence_state import DynamicState, effective_terms
+from .test_evidence_state_features import search, read, ROOT
 
 
 class ReplayTest(unittest.TestCase):
@@ -47,7 +47,7 @@ class ReplayTest(unittest.TestCase):
         sys.path.insert(0,str(starter))
         try:
             from algorithms.base import PlanningInput, Guidance
-            from .algorithm import DynamicHotpot
+            from .planning_adapter import DynamicHotpot
             with DEFAULT.open(encoding='utf-8') as f:
                 corpus=[json.loads(next(f)) for _ in range(3)]
             method=DynamicHotpot()
