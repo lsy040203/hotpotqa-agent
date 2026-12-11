@@ -71,6 +71,11 @@ class DynamicState:
         self.data['requirements'] = [dict(requirement_id='req1',
             subject=self.direct_subject or question, predicate='publication_type' if direct else 'requested relation',
             expected_value_type=kind, status='unknown', evidence_ids=[])]
+        compared = re.fullmatch(r'Are (.+?) and (.+?) both (.+?)\?', question, re.I)
+        if compared:
+            self.data['requirements'] = [dict(requirement_id=f'req{i}', subject=subject,
+                predicate=compared[3], expected_value_type='boolean', status='unknown', evidence_ids=[])
+                for i,subject in enumerate(compared.groups()[:2],1)]
 
     @property
     def unread(self):
@@ -138,6 +143,9 @@ class DynamicState:
                         flags.append('repeat_read')
                     else:
                         read = dict(doc_id=arg, event_id=eid, title=payload['title'], text=payload['text'])
+                        if any(tokens(alias(r['title'])) == tokens(alias(read['title'])) and
+                               tokens(r['title']) != tokens(read['title']) for r in self.data['reads']):
+                            flags.append('identity_ambiguity')
                         self.data['reads'].append(read)
                         self._extract(read)
                     event.update(outcome='ok', result_doc_ids=[arg])
@@ -225,7 +233,7 @@ class DynamicState:
                     status='observed', sources=[self._source(read, start, end)])
                 if not any((r['subject'], r['predicate'], r['object']) == (relation['subject'], 'mentions', name) for r in self.data['relations']):
                     self.data['relations'].append(relation)
-        if self.direct_subject and tokens(alias(read['title'])) == tokens(self.direct_subject):
+        if self.direct_subject and tokens(read['title']) == tokens(self.direct_subject):
             pattern = re.escape(self.direct_subject) + r'\s+is\s+an?\s+((?:[\w-]+\s+){0,5})(magazine|newspaper|journal|newsletter)\b'
             match = re.search(pattern, text, re.I)
             if match and not re.search(r'\b(?:not|formerly|former|fictional)\b', match[1], re.I):
