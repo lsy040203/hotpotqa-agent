@@ -1,0 +1,138 @@
+{
+  "schema_version": "hotpot-state-v1",
+  "state_id": "synthetic-task:s2",
+  "task_id": "synthetic-task",
+  "question": "What type of publication is Northstar Review?",
+  "event_cursor": 2,
+  "events": [
+    {
+      "event_id": "e1",
+      "index": 1,
+      "operation": "search",
+      "argument": "Northstar Review",
+      "outcome": "ok",
+      "result_doc_ids": [
+        "demo-doc-A",
+        "demo-doc-B"
+      ]
+    },
+    {
+      "event_id": "e2",
+      "index": 2,
+      "operation": "read",
+      "argument": "demo-doc-A",
+      "outcome": "ok",
+      "result_doc_ids": [
+        "demo-doc-A"
+      ]
+    }
+  ],
+  "query": {
+    "text": "Northstar Review",
+    "effective_terms": [
+      "northstar",
+      "review"
+    ],
+    "signature": [
+      "northstar",
+      "review"
+    ]
+  },
+  "candidates": [
+    {
+      "doc_id": "demo-doc-A",
+      "title": "Northstar Review",
+      "snippet": "Northstar Review is a quarterly arts magazine.",
+      "first_search_event": "e1",
+      "last_search_event": "e1",
+      "best_rank": 1,
+      "last_rank": 1,
+      "search_count": 1
+    },
+    {
+      "doc_id": "demo-doc-B",
+      "title": "Northstar Press",
+      "snippet": "A publisher of local books.",
+      "first_search_event": "e1",
+      "last_search_event": "e1",
+      "best_rank": 2,
+      "last_rank": 2,
+      "search_count": 1
+    }
+  ],
+  "reads": [
+    {
+      "doc_id": "demo-doc-A",
+      "event_id": "e2",
+      "title": "Northstar Review",
+      "text": "Northstar Review is a quarterly arts magazine."
+    }
+  ],
+  "entities": [
+    {
+      "entity_id": "ent1",
+      "name": "Northstar Review",
+      "aliases": [],
+      "status": "observed",
+      "sources": [
+        {
+          "doc_id": "demo-doc-A",
+          "event_id": "e2",
+          "start": 0,
+          "end": 46,
+          "quote": "Northstar Review is a quarterly arts magazine."
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "relation_id": "rel1",
+      "subject": "Northstar Review",
+      "predicate": "publication_type",
+      "object": "magazine",
+      "qualifier": "",
+      "status": "observed",
+      "sources": [
+        {
+          "doc_id": "demo-doc-A",
+          "event_id": "e2",
+          "start": 0,
+          "end": 46,
+          "quote": "Northstar Review is a quarterly arts magazine."
+        }
+      ]
+    }
+  ],
+  "requirements": [
+    {
+      "requirement_id": "req1",
+      "subject": "Northstar Review",
+      "predicate": "publication_type",
+      "expected_value_type": "category",
+      "status": "supported",
+      "evidence_ids": [
+        "rel1"
+      ]
+    }
+  ],
+  "answer_candidate": {
+    "text": "magazine",
+    "field_type": "category",
+    "type_matches": true,
+    "evidence_ids": [
+      "rel1"
+    ]
+  },
+  "readiness": "candidate_ready",
+  "budget": {
+    "actions_remaining": 48,
+    "model_calls_remaining": 48,
+    "seconds_remaining": 290
+  },
+  "submission": "not_submitted",
+  "selected_skill_ids": [
+    "track_entity_roles",
+    "answer_field_and_submit"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "audit_date": "2026-12-11",
+  "audited_path": "/tmp/agent-bench/agentic-search/resources/hotpotqa",
+  "reader": "/root/rivermind-data/agent-bench/ranker-venv-system/bin/python; pyarrow 19.0.1",
+  "method": "Read every raw train row in sorted shard order; compare (id, question, type, level) to official runtime train metadata in order; check two distinct support titles and membership in raw context titles",
+  "raw_train_count": 90447,
+  "runtime_train_count": 90447,
+  "mismatched_metadata_rows": 0,
+  "bad_support_ids": [],
+  "shards": [
+    {"name": "train-00000-of-00002.parquet", "bytes": 165624177, "rows": 45224},
+    {"name": "train-00001-of-00002.parquet", "bytes": 166162479, "rows": 45223}
+  ],
+  "local_compatibility": "Local pyarrow 19.0.0 reports Repetition level histogram size mismatch; use verified runtime metadata for splitting. No package changed.",
+  "limits": "Audit was executed remotely. Local raw shard sizes match; no file hashes or byte-identity claims. Reaudit raw files before subsequent sample generation if source changes."
+}

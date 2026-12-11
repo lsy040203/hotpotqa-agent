@@ -1,0 +1,28 @@
+{
+  "schema_version": "hotpot-supervision-v1",
+  "task_id": "synthetic-task",
+  "state_id": "synthetic-task:s2",
+  "candidate_doc_id": "demo-doc-B",
+  "question_split": "train",
+  "state_source": "synthetic_fixture",
+  "oracle": {
+    "gold_answer": "magazine",
+    "support_titles": [
+      "Northstar Review"
+    ],
+    "unread_annotated_support": false,
+    "annotated_sentence_coverage": 1.0
+  },
+  "rank": {
+    "annotation_class": "nonannotated",
+    "target": null,
+    "mask": true,
+    "confidence": "unknown",
+    "reason": "Not an annotated support; this alone cannot establish irrelevance."
+  },
+  "relation_entailment": "supported",
+  "readiness_target": "ready",
+  "submission_target": "must_use_tool",
+  "sample_weight": 1.0,
+  "annotation_source": "handwritten synthetic fixture, not measured task outcome"
+}

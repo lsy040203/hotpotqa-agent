@@ -1,0 +1,29 @@
+{
+  "status": "passed",
+  "date": "2026-12-11",
+  "checks": [
+    "Exact recomputation of all split files and ID lists",
+    "Independent second seeded build matches",
+    "Question IDs and normalized questions disjoint across train/validation/dev/experience",
+    "Validation excluded reconstructed legacy training exposure",
+    "Question manifests omit answers/support/context",
+    "JSON Schema definitions and synthetic fixtures valid",
+    "Synthetic read visibility, source quotes, references and submission checked",
+    "Five adverse fixture checks reject gold injection/illegal read/forged quote/false submission",
+    "40 ordered features and 6 distinct skill specifications"
+  ],
+  "counts": {
+    "train": 12000,
+    "internal_validation": 3000,
+    "internal_validation_hard": 493,
+    "eligible": 89421,
+    "unused": 74421
+  },
+  "not_validated": [
+    "No feature extractor or model implemented",
+    "No semantic quality estimate from synthetic fixtures",
+    "No live state or source provenance parser validated",
+    "No semantic paraphrase decontamination",
+    "No accuracy/latency claim or official evaluation"
+  ]
+}

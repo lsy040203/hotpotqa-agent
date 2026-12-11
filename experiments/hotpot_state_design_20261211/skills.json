@@ -1,0 +1,62 @@
+{
+  "version": "hotpot-memory-skills-v1-draft",
+  "status": "Handwritten specifications inspired by MemSkill; not learned skills and not a reproduced PPO controller.",
+  "runtime": "CPU rules first. No additional LLM call authorized or implemented by these files.",
+  "update_policy": "Train-only failures for editing; freeze before validation. Evidence bank resets per task; skill bank can be shared.",
+  "skills": [
+    {
+      "id": "track_entity_roles",
+      "trigger": "new read or ambiguous alias",
+      "outputs": "entities,relations,source spans",
+      "instruction": "Record subject/predicate/object and time qualifiers; distinguish employer, occupation, publication name and type; alias match alone does not establish identity.",
+      "scope": "memory semantics",
+      "inputs": "Runtime-visible state only",
+      "provenance": "MemSkill concepts plus contest-specific design, 2026-12-11"
+    },
+    {
+      "id": "complete_comparison",
+      "trigger": "question compares subjects",
+      "outputs": "requirements and per-subject evidence IDs",
+      "instruction": "Create same-attribute slots for every compared subject; preserve values and units/dates. Mark unknown slots rather than copying another subject value.",
+      "scope": "memory semantics",
+      "inputs": "Runtime-visible state only",
+      "provenance": "MemSkill concepts plus contest-specific design, 2026-12-11"
+    },
+    {
+      "id": "follow_missing_relation",
+      "trigger": "requirements unknown after read",
+      "outputs": "gap subjects/predicates and observed bridge entities",
+      "instruction": "Select one unresolved relation; search an observed entity plus that relation, then rank discovered unread documents across all existing anchors.",
+      "scope": "retrieval policy",
+      "inputs": "Runtime-visible state only",
+      "provenance": "MemSkill concepts plus contest-specific design, 2026-12-11"
+    },
+    {
+      "id": "recover_wrong_branch",
+      "trigger": "conflicting identity or two no-gain rounds",
+      "outputs": "rejected hypotheses and last useful evidence",
+      "instruction": "Keep evidence provenance, demote contradicted hypothesis, return to last supported relation; suggest a distinct effective query or an unread result.",
+      "scope": "retrieval policy",
+      "inputs": "Runtime-visible state only",
+      "provenance": "MemSkill concepts plus contest-specific design, 2026-12-11"
+    },
+    {
+      "id": "deduplicate_search_and_read",
+      "trigger": "repeated effective search or read",
+      "outputs": "event signatures and discovered/read IDs",
+      "instruction": "Detect equivalent keyword sets and already read IDs. Repeat only for a recorded reason (new information or retry of failed call); otherwise choose new action.",
+      "scope": "action hygiene",
+      "inputs": "Runtime-visible state only",
+      "provenance": "MemSkill concepts plus contest-specific design, 2026-12-11"
+    },
+    {
+      "id": "answer_field_and_submit",
+      "trigger": "supported answer candidate or text-only finish",
+      "outputs": "answer type,evidence IDs,submission state",
+      "instruction": "Match requested field and output a concise value; request a real hotpotqa_step call with finish[value]. Text finish[...] alone never marks submission.",
+      "scope": "submission protocol",
+      "inputs": "Runtime-visible state only",
+      "provenance": "MemSkill concepts plus contest-specific design, 2026-12-11"
+    }
+  ]
+}

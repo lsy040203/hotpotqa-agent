@@ -1,0 +1,548 @@
+{
+  "version": "hotpot-dynamic-features-v1-draft",
+  "ordered_dimension": 40,
+  "status": "Design contract. Extraction and training deferred to step4+.",
+  "semantics": {
+    "T": "Unicode NFKD casefold, drop combining marks, Unicode alphanumeric runs excluding underscore; no stopword removal. A sequence for phrases, a set for set formulas.",
+    "J": "set intersection size / union size, zero for empty union",
+    "alias": "title with a trailing single parenthesized disambiguator removed; reject empty alias; keep full title separately",
+    "aggregates": "Distinct successfully read doc_ids, earliest complete read text per doc; empty max/mean/fraction is zero.",
+    "unresolved": "requirement.status in {unknown,conflicted}; inferred requirements may be absent and must not be invented from gold",
+    "query_signature": "Sorted distinct effective official query terms; first40 raw regex word tokens lowercased, stop filtered with official fallback. Equality does not prove FTS result equivalence.",
+    "no_gain": "Replay prefix incrementally; change in candidate ID union, distinct read ID set, or observed relation IDs counts as gain. Hypothesis text changes do not count.",
+    "missing": "Empty lists zero; unsupported extraction yields empty lists/unknown, not guessed facts. Complete state required by schema. No oracle fallback."
+  },
+  "forbidden_inputs": [
+    "gold_answer",
+    "support_titles",
+    "official difficulty/type labels",
+    "unread document bodies",
+    "future events",
+    "reward/success",
+    "counterfactual construction recipe",
+    "memorized evaluation task IDs"
+  ],
+  "compatibility": "Old 19/34 feature trees cannot accept this40-vector. Version check must fail closed; retrain with identical ordering.",
+  "features": [
+    {
+      "index": 0,
+      "name": "query_title_jaccard",
+      "dtype": "float32",
+      "range": [
+        0,
+        1
+      ],
+      "formula": "J(T(query),T(title))",
+      "source": "query+candidate",
+      "empty_or_missing": 0,
+      "implementation_status": "specified_not_implemented"
+    },
+    {
+      "index": 1,
+      "name": "query_snippet_jaccard",
+      "dtype": "float32",
+      "range": [
+        0,
+        1
+      ],
+      "formula": "J(T(query),T(snippet))",
+      "source": "query+candidate",
+      "empty_or_missing": 0,
+      "implementation_status": "specified_not_implemented"
+    },
+    {
+      "index": 2,
+      "name": "question_title_jaccard",
+      "dtype": "float32",
+      "range": [
+        0,
+        1
+      ],
+      "formula": "J(T(question),T(title))",
+      "source": "question+candidate",
+      "empty_or_missing": 0,
+      "implementation_status": "specified_not_implemented"
+    },
+    {
+      "index": 3,
+      "name": "question_snippet_jaccard",
+      "dtype": "float32",
+      "range": [
+        0,
+        1
+      ],
+      "formula": "J(T(question),T(snippet))",
+      "source": "question+candidate",
+      "empty_or_missing": 0,
+      "implementation_status": "specified_not_implemented"
+    },
+    {
+      "index": 4,
+      "name": "query_title_coverage",
+      "dtype": "float32",
+      "range": [
+        0,
+        1
+      ],
+      "formula": "|T(query) intersect T(title)| / max(1,|T(query)|)",
+      "source": "query+candidate",
+      "empty_or_missing": 0,
+      "implementation_status": "specified_not_implemented"
+    },
+    {
+      "index": 5,
+      "name": "query_snippet_coverage",
+      "dtype": "float32",
+      "range": [
+        0,
+        1
+      ],
+      "formula": "|T(query) intersect T(snippet)| / max(1,|T(query)|)",
+      "source": "query+candidate",
+      "empty_or_missing": 0,
+      "implementation_status": "specified_not_implemented"
+    },
+    {
+      "index": 6,
+      "name": "question_title_coverage",
+      "dtype": "float32",
+      "range": [
+        0,
+        1
+      ],
+      "formula": "|T(question) intersect T(title)| / max(1,|T(question)|)",
+      "source": "question+candidate",
+      "empty_or_missing": 0,
+      "implementation_status": "specified_not_implemented"
+    },
+    {
+      "index": 7,
+      "name": "question_snippet_coverage",
+      "dtype": "float32",
+      "range": [
+        0,
+        1
+      ],
+      "formula": "|T(question) intersect T(snippet)| / max(1,|T(question)|)",
+      "source": "question+candidate",
+      "empty_or_missing": 0,
+      "implementation_status": "specified_not_implemented"
+    },
+    {
+      "index": 8,
+      "name": "title_phrase_in_question",
+      "dtype": "float32",
+      "range": [
+        0,
+        1
+      ],
+      "formula": "1 if nonempty phrase(T(title)) is contiguous in phrase(T(question)) else 0",
+      "source": "question+candidate",
+      "empty_or_missing": 0,
+      "implementation_status": "specified_not_implemented"
+    },
+    {
+      "index": 9,
+      "name": "best_retrieval_rr",
+      "dtype": "float32",
+      "range": [
+        0,
+        1
+      ],
+      "formula": "1 / best_rank",
+      "source": "candidate search history",
+      "empty_or_missing": 0,
+      "implementation_status": "specified_not_implemented"
+    },
+    {
+      "index": 10,
+      "name": "last_retrieval_rr",
+      "dtype": "float32",
+      "range": [
+        0,
+        1
+      ],
+      "formula": "1 / last_rank",
+      "source": "candidate search history",
+      "empty_or_missing": 0,
+      "implementation_status": "specified_not_implemented"
+    },
+    {
+      "index": 11,
+      "name": "result_frequency",
+      "dtype": "float32",
+      "range": [
+        0,
+        1
+      ],
+      "formula": "min(10,search_count)/10",
+      "source": "candidate search history",
+      "empty_or_missing": 0,
+      "implementation_status": "specified_not_implemented"
+    },
+    {
+      "index": 12,
+      "name": "result_age",
+      "dtype": "float32",
+      "range": [
+        0,
+        1
+      ],
+      "formula": "min(50,event_cursor-index(last_search_event))/50",
+      "source": "events+candidate",
+      "empty_or_missing": 0,
+      "implementation_status": "specified_not_implemented"
+    },
+    {
+      "index": 13,
+      "name": "title_token_count",
+      "dtype": "float32",
+      "range": [
+        0,
+        1
+      ],
+      "formula": "min(40,|sequence T(title)|)/40",
+      "source": "candidate",
+      "empty_or_missing": 0,
+      "implementation_status": "specified_not_implemented"
+    },
+    {
+      "index": 14,
+      "name": "snippet_token_count",
+      "dtype": "float32",
+      "range": [
+        0,
+        1
+      ],
+      "formula": "min(100,|sequence T(snippet)|)/100",
+      "source": "candidate",
+      "empty_or_missing": 0,
+      "implementation_status": "specified_not_implemented"
+    },
+    {
+      "index": 15,
+      "name": "alias_mentioned_read_fraction",
+      "dtype": "float32",
+      "range": [
+        0,
+        1
+      ],
+      "formula": "fraction of distinct read documents with contiguous candidate alias in T(text)",
+      "source": "read text+candidate title",
+      "empty_or_missing": 0,
+      "implementation_status": "specified_not_implemented"
+    },
+    {
+      "index": 16,
+      "name": "alias_mentioned_read_max",
+      "dtype": "float32",
+      "range": [
+        0,
+        1
+      ],
+      "formula": "max over reads of min(5,contiguous candidate alias count in T(text))/5",
+      "source": "read text+candidate title",
+      "empty_or_missing": 0,
+      "implementation_status": "specified_not_implemented"
+    },
+    {
+      "index": 17,
+      "name": "read_title_mentioned_snippet_fraction",
+      "dtype": "float32",
+      "range": [
+        0,
+        1
+      ],
+      "formula": "fraction of distinct reads whose nonempty alias is contiguous in T(snippet)",
+      "source": "read titles+candidate",
+      "empty_or_missing": 0,
+      "implementation_status": "specified_not_implemented"
+    },
+    {
+      "index": 18,
+      "name": "read_title_similarity_max",
+      "dtype": "float32",
+      "range": [
+        0,
+        1
+      ],
+      "formula": "max over reads J(T(read.title),T(title))",
+      "source": "read titles+candidate",
+      "empty_or_missing": 0,
+      "implementation_status": "specified_not_implemented"
+    },
+    {
+      "index": 19,
+      "name": "read_title_similarity_mean",
+      "dtype": "float32",
+      "range": [
+        0,
+        1
+      ],
+      "formula": "mean over distinct reads J(T(read.title),T(title))",
+      "source": "read titles+candidate",
+      "empty_or_missing": 0,
+      "implementation_status": "specified_not_implemented"
+    },
+    {
+      "index": 20,
+      "name": "read_body_similarity_max",
+      "dtype": "float32",
+      "range": [
+        0,
+        1
+      ],
+      "formula": "max over reads J(T(read.text),T(title)+T(snippet))",
+      "source": "read text+candidate",
+      "empty_or_missing": 0,
+      "implementation_status": "specified_not_implemented"
+    },
+    {
+      "index": 21,
+      "name": "read_body_similarity_mean",
+      "dtype": "float32",
+      "range": [
+        0,
+        1
+      ],
+      "formula": "mean over distinct reads J(T(read.text),T(title)+T(snippet))",
+      "source": "read text+candidate",
+      "empty_or_missing": 0,
+      "implementation_status": "specified_not_implemented"
+    },
+    {
+      "index": 22,
+      "name": "uncovered_question_coverage",
+      "dtype": "float32",
+      "range": [
+        0,
+        1
+      ],
+      "formula": "|U intersect T(title+snippet)|/max(1,|U|); U=T(question) minus union T(read.text)",
+      "source": "question+read text+candidate",
+      "empty_or_missing": 0,
+      "implementation_status": "specified_not_implemented"
+    },
+    {
+      "index": 23,
+      "name": "observed_entity_coverage",
+      "dtype": "float32",
+      "range": [
+        0,
+        1
+      ],
+      "formula": "fraction of observed entity names/aliases matched contiguously in T(title+snippet)",
+      "source": "observed entities+candidate",
+      "empty_or_missing": 0,
+      "implementation_status": "specified_not_implemented"
+    },
+    {
+      "index": 24,
+      "name": "rejected_entity_coverage",
+      "dtype": "float32",
+      "range": [
+        0,
+        1
+      ],
+      "formula": "fraction of rejected entity names/aliases matched contiguously in T(title+snippet)",
+      "source": "rejected entities+candidate",
+      "empty_or_missing": 0,
+      "implementation_status": "specified_not_implemented"
+    },
+    {
+      "index": 25,
+      "name": "gap_subject_coverage",
+      "dtype": "float32",
+      "range": [
+        0,
+        1
+      ],
+      "formula": "fraction of unresolved requirement subjects matched contiguously in T(title+snippet)",
+      "source": "requirements+candidate",
+      "empty_or_missing": 0,
+      "implementation_status": "specified_not_implemented"
+    },
+    {
+      "index": 26,
+      "name": "gap_predicate_coverage",
+      "dtype": "float32",
+      "range": [
+        0,
+        1
+      ],
+      "formula": "mean over unresolved requirements |T(predicate) intersect T(snippet)|/max(1,|T(predicate)|)",
+      "source": "requirements+candidate",
+      "empty_or_missing": 0,
+      "implementation_status": "specified_not_implemented"
+    },
+    {
+      "index": 27,
+      "name": "remaining_token_novelty",
+      "dtype": "float32",
+      "range": [
+        0,
+        1
+      ],
+      "formula": "|T(title+snippet) minus union T(read.text)|/max(1,|T(title+snippet)|)",
+      "source": "reads+candidate",
+      "empty_or_missing": 0,
+      "implementation_status": "specified_not_implemented"
+    },
+    {
+      "index": 28,
+      "name": "read_count",
+      "dtype": "float32",
+      "range": [
+        0,
+        1
+      ],
+      "formula": "min(50,number of distinct read doc_ids)/50",
+      "source": "reads",
+      "empty_or_missing": 0,
+      "implementation_status": "specified_not_implemented"
+    },
+    {
+      "index": 29,
+      "name": "candidate_count",
+      "dtype": "float32",
+      "range": [
+        0,
+        1
+      ],
+      "formula": "min(500,number of discovered unread candidates)/500",
+      "source": "candidates+reads",
+      "empty_or_missing": 0,
+      "implementation_status": "specified_not_implemented"
+    },
+    {
+      "index": 30,
+      "name": "missing_requirement_fraction",
+      "dtype": "float32",
+      "range": [
+        0,
+        1
+      ],
+      "formula": "number requirements with status!=supported / max(1,number requirements)",
+      "source": "requirements",
+      "empty_or_missing": 0,
+      "implementation_status": "specified_not_implemented"
+    },
+    {
+      "index": 31,
+      "name": "conflict_fraction",
+      "dtype": "float32",
+      "range": [
+        0,
+        1
+      ],
+      "formula": "number relations with status=conflicted / max(1,number relations)",
+      "source": "relations",
+      "empty_or_missing": 0,
+      "implementation_status": "specified_not_implemented"
+    },
+    {
+      "index": 32,
+      "name": "repeat_query_fraction",
+      "dtype": "float32",
+      "range": [
+        0,
+        1
+      ],
+      "formula": "number successful prior search events with current effective signature / max(1,number prior successful search events)",
+      "source": "query+events",
+      "empty_or_missing": 0,
+      "implementation_status": "specified_not_implemented"
+    },
+    {
+      "index": 33,
+      "name": "consecutive_no_gain",
+      "dtype": "float32",
+      "range": [
+        0,
+        1
+      ],
+      "formula": "min(10,consecutive search/read events adding no new doc or observed relation)/10",
+      "source": "prefix state replay",
+      "empty_or_missing": 0,
+      "implementation_status": "specified_not_implemented"
+    },
+    {
+      "index": 34,
+      "name": "recent_invalid_fraction",
+      "dtype": "float32",
+      "range": [
+        0,
+        1
+      ],
+      "formula": "number error events in last min(5,number events) / max(1,min(5,number events))",
+      "source": "events",
+      "empty_or_missing": 0,
+      "implementation_status": "specified_not_implemented"
+    },
+    {
+      "index": 35,
+      "name": "action_budget_fraction",
+      "dtype": "float32",
+      "range": [
+        0,
+        1
+      ],
+      "formula": "actions_remaining/50",
+      "source": "budget",
+      "empty_or_missing": 0,
+      "implementation_status": "specified_not_implemented"
+    },
+    {
+      "index": 36,
+      "name": "call_budget_fraction",
+      "dtype": "float32",
+      "range": [
+        0,
+        1
+      ],
+      "formula": "model_calls_remaining/50",
+      "source": "budget",
+      "empty_or_missing": 0,
+      "implementation_status": "specified_not_implemented"
+    },
+    {
+      "index": 37,
+      "name": "time_budget_fraction",
+      "dtype": "float32",
+      "range": [
+        0,
+        1
+      ],
+      "formula": "seconds_remaining/300",
+      "source": "budget",
+      "empty_or_missing": 0,
+      "implementation_status": "specified_not_implemented"
+    },
+    {
+      "index": 38,
+      "name": "comparison_question_hint",
+      "dtype": "float32",
+      "range": [
+        0,
+        1
+      ],
+      "formula": "1 if casefold question contains whole-word both,either,same,earlier,later,older,younger,more,less OR has which...or pattern else 0",
+      "source": "question",
+      "empty_or_missing": 0,
+      "implementation_status": "specified_not_implemented"
+    },
+    {
+      "index": 39,
+      "name": "answer_type_known",
+      "dtype": "float32",
+      "range": [
+        0,
+        1
+      ],
+      "formula": "1 if inferred answer_candidate.field_type != unknown else 0",
+      "source": "question-derived answer type",
+      "empty_or_missing": 0,
+      "implementation_status": "specified_not_implemented"
+    }
+  ]
+}

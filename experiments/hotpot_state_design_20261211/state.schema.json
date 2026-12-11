@@ -1,0 +1,497 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "hotpot-state-v1"
+    },
+    "state_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "question": {
+      "type": "string",
+      "minLength": 1
+    },
+    "event_cursor": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/event"
+      }
+    },
+    "query": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "effective_terms": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "signature": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "text",
+        "effective_terms",
+        "signature"
+      ]
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/result"
+      }
+    },
+    "reads": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/read"
+      }
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/entity"
+      }
+    },
+    "relations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/relation"
+      }
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/requirement"
+      }
+    },
+    "answer_candidate": {
+      "$ref": "#/$defs/answer"
+    },
+    "readiness": {
+      "enum": [
+        "unknown",
+        "needs_evidence",
+        "candidate_ready",
+        "conflicted"
+      ]
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "actions_remaining": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 50
+        },
+        "model_calls_remaining": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 50
+        },
+        "seconds_remaining": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 300
+        }
+      },
+      "required": [
+        "actions_remaining",
+        "model_calls_remaining",
+        "seconds_remaining"
+      ]
+    },
+    "submission": {
+      "enum": [
+        "not_submitted",
+        "submitted"
+      ]
+    },
+    "selected_skill_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "state_id",
+    "task_id",
+    "question",
+    "event_cursor",
+    "events",
+    "query",
+    "candidates",
+    "reads",
+    "entities",
+    "relations",
+    "requirements",
+    "answer_candidate",
+    "readiness",
+    "budget",
+    "submission",
+    "selected_skill_ids"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hotpot:state:v1",
+  "$defs": {
+    "span": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "doc_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "event_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "quote": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "doc_id",
+        "event_id",
+        "start",
+        "end",
+        "quote"
+      ]
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "doc_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "snippet": {
+          "type": "string"
+        },
+        "first_search_event": {
+          "type": "string",
+          "minLength": 1
+        },
+        "last_search_event": {
+          "type": "string",
+          "minLength": 1
+        },
+        "best_rank": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "last_rank": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "search_count": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "doc_id",
+        "title",
+        "snippet",
+        "first_search_event",
+        "last_search_event",
+        "best_rank",
+        "last_rank",
+        "search_count"
+      ]
+    },
+    "read": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "doc_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "event_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "doc_id",
+        "event_id",
+        "title",
+        "text"
+      ]
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "operation": {
+          "enum": [
+            "search",
+            "read",
+            "finish",
+            "invalid",
+            "model_text"
+          ]
+        },
+        "argument": {
+          "type": "string"
+        },
+        "outcome": {
+          "enum": [
+            "ok",
+            "error",
+            "no_result",
+            "not_submitted"
+          ]
+        },
+        "result_doc_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "event_id",
+        "index",
+        "operation",
+        "argument",
+        "outcome",
+        "result_doc_ids"
+      ]
+    },
+    "entity": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "entity_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "status": {
+          "enum": [
+            "observed",
+            "hypothesis",
+            "rejected"
+          ]
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/span"
+          }
+        }
+      },
+      "required": [
+        "entity_id",
+        "name",
+        "aliases",
+        "status",
+        "sources"
+      ]
+    },
+    "relation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "relation_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1
+        },
+        "predicate": {
+          "type": "string",
+          "minLength": 1
+        },
+        "object": {
+          "type": "string",
+          "minLength": 1
+        },
+        "qualifier": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "observed",
+            "hypothesis",
+            "conflicted",
+            "rejected"
+          ]
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/span"
+          }
+        }
+      },
+      "required": [
+        "relation_id",
+        "subject",
+        "predicate",
+        "object",
+        "qualifier",
+        "status",
+        "sources"
+      ]
+    },
+    "requirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "requirement_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1
+        },
+        "predicate": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected_value_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "unknown",
+            "supported",
+            "conflicted"
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "requirement_id",
+        "subject",
+        "predicate",
+        "expected_value_type",
+        "status",
+        "evidence_ids"
+      ]
+    },
+    "answer": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "field_type": {
+          "enum": [
+            "person",
+            "organization",
+            "location",
+            "date",
+            "number",
+            "ordinal",
+            "category",
+            "work",
+            "boolean",
+            "unknown"
+          ]
+        },
+        "type_matches": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "text",
+        "field_type",
+        "type_matches",
+        "evidence_ids"
+      ]
+    }
+  },
+  "description": "Runtime-visible state only. Unknown relations stay unknown. IDs and inferred type/requirements carry no oracle annotations."
+}

@@ -1,0 +1,160 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "hotpot-supervision-v1"
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "state_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "candidate_doc_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "question_split": {
+      "enum": [
+        "train",
+        "internal_validation"
+      ]
+    },
+    "state_source": {
+      "enum": [
+        "observed_rollout",
+        "counterfactual_replay",
+        "synthetic_fixture"
+      ]
+    },
+    "oracle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "gold_answer": {
+          "type": "string"
+        },
+        "support_titles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "unread_annotated_support": {
+          "type": "boolean"
+        },
+        "annotated_sentence_coverage": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "gold_answer",
+        "support_titles",
+        "unread_annotated_support",
+        "annotated_sentence_coverage"
+      ]
+    },
+    "rank": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "annotation_class": {
+          "enum": [
+            "unread_support",
+            "nonannotated",
+            "verified_negative",
+            "already_read"
+          ]
+        },
+        "target": {
+          "enum": [
+            0,
+            1,
+            2,
+            null
+          ]
+        },
+        "mask": {
+          "type": "boolean"
+        },
+        "confidence": {
+          "enum": [
+            "annotated",
+            "verified",
+            "weak",
+            "unknown"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "annotation_class",
+        "target",
+        "mask",
+        "confidence",
+        "reason"
+      ]
+    },
+    "relation_entailment": {
+      "enum": [
+        "supported",
+        "refuted",
+        "unknown"
+      ]
+    },
+    "readiness_target": {
+      "enum": [
+        "ready",
+        "not_ready",
+        "unknown"
+      ]
+    },
+    "submission_target": {
+      "enum": [
+        "must_use_tool",
+        "continue",
+        "unknown"
+      ]
+    },
+    "sample_weight": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 1
+    },
+    "annotation_source": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "schema_version",
+    "task_id",
+    "state_id",
+    "candidate_doc_id",
+    "question_split",
+    "state_source",
+    "oracle",
+    "rank",
+    "relation_entailment",
+    "readiness_target",
+    "submission_target",
+    "sample_weight",
+    "annotation_source"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hotpot:supervision:v1",
+  "description": "Offline oracle-only sidecar. Never pass to feature extractor, memory bank, retriever or guidance."
+}
