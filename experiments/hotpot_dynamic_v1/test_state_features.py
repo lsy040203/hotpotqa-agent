@@ -130,6 +130,17 @@ class StateFeaturesTest(unittest.TestCase):
         with self.assertRaises(ValueError): s.set_budget(seconds_remaining=float('nan'))
         with self.assertRaises(ValueError): s.set_budget(model_calls_remaining=1.5)
 
+    def test_all_40_values_in_contract_order(self):
+        s = DynamicState('numeric-fixture','Alpha Beta?')
+        s.append(search('Alpha Beta',docs=[dict(id='r',title='Alpha',snippet=''),
+            dict(id='c',title='Alpha Beta',snippet='Alpha Gamma')]))
+        s.append(read('r','Alpha','Alpha Gamma'))
+        expected = [1,1/3,1,1/3,1,.5,1,.5,1,.5,.5,.1,.02,.05,.02,
+                    0,0,1,.5,.5,2/3,2/3,1,1,0,1,0,1/3,.02,.002,1,0,1,0,0,.96,0,0,0,0]
+        self.assertEqual(len(expected),40)
+        for i,(actual,want) in enumerate(zip(extract(s,'c'),expected)):
+            self.assertAlmostEqual(actual,want,msg=f'feature index {i}')
+
 
 if __name__ == '__main__':
     unittest.main()

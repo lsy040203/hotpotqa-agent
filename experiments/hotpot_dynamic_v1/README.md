@@ -31,3 +31,23 @@ The prior design's named `state_and_training_design.md` is absent locally; the s
 `guidance.py` produces requested field, gap, recent evidence titles and one concrete advisory tool action. Discovered unread candidates are ranked with a documented temporary heuristic over the new features; no new learned ranker exists. Guidance warns about repeats, invalid calls, stagnation, ambiguity and explicitly supplied text-only finishes. No inferred untried query is represented as a completed action. Shared skill IDs identify the applicable frozen rules. `algorithm.py` provides a compatible optional PlanningAlgorithm adapter; it is not deployed to the server or substituted into any running service.
 
 Run both check modules with `python -m unittest experiments.hotpot_dynamic_v1.test_state_features experiments.hotpot_dynamic_v1.test_guidance -v`. No model is called. The adapter inherits the official prepare contract that its corpus is the public expert library; callers of `ExperienceIndex` outside that adapter must pass a frozen allowlist and correct scope. This does not automatically audit arbitrary user-supplied datasets for split membership.
+
+## Stage 3: existing trajectory replay
+
+Run `python -m experiments.hotpot_dynamic_v1.replay` from the workspace root. The default source is the official starter's local public 1,000-trajectory file. `--trajectories`, `--output`, and `--limit` override it. No corpus files or trajectory contents are copied into Git. The replay projects only action/observation/validity into runtime; score, success and reference-answer metadata are ignored. Missing validity is explicitly inferred from action and response shape, then discovered-ID and source checks apply independently. This cannot recover original runtime flags.
+
+The 2026-12-11 full run passed: 1,000 trajectories, 3,431 steps, 54,483 candidate vectors, 440 distinct per-task reads and zero rejected records or invariant failures. It took approximately 105 seconds on the local CPU. Each prefix was checked for source/ID legality, candidate-only features, valid recommendations and idempotence. Final states passed JSON Schema. Full aggregate evidence is in `replay_report.json`.
+
+The 1,000 historical finish acknowledgements do not imply correct answers. 614 trajectories had no reads; zero final states were judged candidate-ready by the deliberately narrow semantic rules. These findings expose the limitation of this short public corpus and current semantic extraction, rather than demonstrate improved QA. It is a development replay using existing public data, not held-out validation. Two same-alias/different-title ambiguity warnings were detected. Natural public traces did not exercise all repeat/invalid/text-finish cases; adversarial protocol checks cover those paths.
+
+Run all 19 targeted checks with:
+
+```powershell
+& 'D:/Users/anaconda_ts/python.exe' -X utf8 -m unittest experiments.hotpot_dynamic_v1.test_state_features experiments.hotpot_dynamic_v1.test_guidance experiments.hotpot_dynamic_v1.test_replay -v
+```
+
+The numeric contract check compares all 40 positions to hand-calculated expected values. Other checks compare query preprocessing directly with extracted official source statements and exercise the optional adapter using the real `PlanningInput`/`Guidance` classes. No server deployment or model evaluation has occurred.
+
+## Remaining work
+
+General grounded relation extraction, entity identity resolution, comprehensive comparison slots and multi-hop readiness are incomplete. Missing semantic outputs remain unknown. The current ranking is a transparent heuristic, not a retrained tree. Real call/time counters and assistant-text callbacks are not available through the unchanged official planning interface, so those inputs remain explicitly unavailable. Frozen 2,000-question training-state generation, offline sidecar labels, learned ranker training, server deployment and official EM evaluation are outside this three-stage implementation and have not run.

@@ -34,3 +34,4 @@
 .env.*
 *.pem
 *.key
+**/*.local.json

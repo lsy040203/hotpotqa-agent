@@ -1,0 +1,63 @@
+{
+  "status": "passed",
+  "input_scope": "existing public expert trajectories; development replay, not blind validation",
+  "input_path": "official-source\\wsdm2027-cup.github.io-main\\starter-kit\\data\\hotpotqa\\trajectories.jsonl",
+  "counts": {
+    "inferred_validity_steps": 3431,
+    "feature_vectors": 54483,
+    "steps": 3431,
+    "unaccepted_records": 0,
+    "trajectories": 1000,
+    "acknowledged_submissions": 1000,
+    "read_documents": 440,
+    "surface_entities": 3518,
+    "observed_or_conflicted_relations": 3246,
+    "refreshes": 3427,
+    "tasks_without_reads": 614,
+    "candidate_ready_tasks": 0,
+    "identity_ambiguity": 2
+  },
+  "failures": [],
+  "examples": [
+    {
+      "task_id": "hotpotqa/train/bridge/5a713e345542994082a3e6e0",
+      "steps": 3,
+      "read_count": 0,
+      "submission": "submitted",
+      "readiness": "needs_evidence"
+    },
+    {
+      "task_id": "hotpotqa/train/bridge/5ae457075542991a06ce9a49",
+      "steps": 3,
+      "read_count": 1,
+      "submission": "submitted",
+      "readiness": "needs_evidence"
+    },
+    {
+      "task_id": "hotpotqa/train/comparison/5a8a05c45542992d82986e55",
+      "steps": 3,
+      "read_count": 1,
+      "submission": "submitted",
+      "readiness": "needs_evidence"
+    }
+  ],
+  "seconds": 104.616,
+  "checks": [
+    "Every prefix has legal discovered/read IDs and source spans",
+    "All unread candidate vectors have 40 bounded features",
+    "Incremental sync and guidance calls are idempotent",
+    "Recommendations use only current-task unread IDs",
+    "Historical references exclude the current task",
+    "Final states pass design JSON Schema",
+    "Only acknowledged valid finish records mark submission"
+  ],
+  "limitations": [
+    "Historical traces omit validity: inferred from action/response shape, not original runtime confirmation",
+    "No labels, accuracy, EM, model calls, rollout, training or server deployment",
+    "Public examples are not assumed successful; submission is not correctness",
+    "Historical future operations supply reference workflow advice only; no future current-task observations enter state",
+    "Call/time budgets unavailable: conservative zero features, not measured remaining budgets",
+    "Text-only assistant finish is not exposed in these trajectories; covered by explicit callback tests",
+    "Most semantic requirements remain unknown; grounded mentions do not prove identity or complete multi-hop reasoning"
+  ]
+}
