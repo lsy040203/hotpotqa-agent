@@ -1,0 +1,30 @@
+{
+  "version": "hotpot-semantic-rules-v2",
+  "state_schema": "hotpot-state-v1",
+  "feature_version": "hotpot-dynamic-features-v2",
+  "scope": "Explicit English full-sentence patterns only; no LLM, coreference, open-domain NER or complete entailment.",
+  "predicates": [
+    "operator",
+    "founder",
+    "author",
+    "education",
+    "birthplace",
+    "birth_date",
+    "location",
+    "country",
+    "founding_year",
+    "population",
+    "height",
+    "entity_type",
+    "publication_type"
+  ],
+  "unknown_policy": "Unsupported question/statement, unresolved bridge, absent comparison value, partial-date overlap or ambiguous identity cannot certify candidate_ready.",
+  "identity_policy": "Exact normalized names; trailing title disambiguator kept. Unqualified alias allowed only when observed title identity is unique; this is a declared lexical assumption, not proven entity linking.",
+  "qualifier_policy": "Time-qualified operator/founder/education/location facts retained but excluded from unqualified slots; no automatic temporal resolution.",
+  "negation_policy": "Negation, uncertainty, fictional/former markers and mixed relative clauses abstain. No negative entailment from absent or different positive type.",
+  "conflict_policy": "Multiple distinct values in a requested single slot require resolution; preserve sources, clear answer. This includes multi-valued ambiguity, not necessarily logical contradiction.",
+  "comparison_policy": "Independent per-subject slots; dates compared only when intervals are disjoint. Heights normalize cm/m. Equal/overlapping extrema abstain. Same-country requires explicit country-of syntax.",
+  "evidence_policy": "Every semantic relation has a successful read source and exact offsets. Lexical mentions remain distinct and never fill semantic predicates.",
+  "readiness_policy": "All declared chain slots supported, no unresolved values, and explicit answer rule succeeds; estimate only, never correctness or actual submission.",
+  "validation_policy": "Rule tests and public replay are development checks; real train sampling needs independent semantic and label audit."
+}

@@ -6,16 +6,13 @@ not resolved identities. Most requirements remain unknown without a semantic rea
 from copy import deepcopy
 import json
 import re
-import unicodedata
+from .text_utils import tokens, alias
+from .semantic_rules import question_plan, update as update_semantics
+from .evidence_index import EvidenceIndex
 
 ACTION = re.compile(r'(search|read|finish)\[(.*)\]', re.S)
 STOP = set('the a an of in on is are was were and or to which what who did does do'.split())
 ACK = 'Answer submitted. Episode finished.'
-
-
-def tokens(text):
-    text = unicodedata.normalize('NFKD', text.casefold())
-    return re.findall(r'[^\W_]+', ''.join(c for c in text if not unicodedata.combining(c)))
 
 
 def effective_terms(text):
@@ -25,20 +22,6 @@ def effective_terms(text):
 
 def signature(text):
     return tuple(sorted(set(effective_terms(text))))
-
-
-def alias(title):
-    return re.sub(r'\s*\([^()]*\)\s*$', '', title).strip() or title
-
-
-def field_type(question):
-    q = question.casefold()
-    patterns = [('category', r'\b(?:what|which) (?:type|kind|category)\b'),
-                ('date', r'\b(?:when|what year|which year|what date)\b'),
-                ('number', r'\b(?:how many|how much)\b'),
-                ('location', r'^where\b'), ('person', r'^who\b'),
-                ('boolean', r'^(?:are|is|did|do|does|were|was)\b')]
-    return next((kind for kind, pattern in patterns if re.search(pattern, q)), 'unknown')
 
 
 def comparison(question):
@@ -57,7 +40,10 @@ class DynamicState:
         self.no_gain = 0
         self.revision = 0
         self.budget_known = {'actions_remaining'}
-        kind = field_type(question)
+        self.plan = question_plan(question)
+        self.evidence_index = EvidenceIndex()
+        self.semantic_audit = {}
+        kind = self.plan.field_type
         self.data = dict(schema_version='hotpot-state-v1', state_id=f'{task_id}:s0',
                          task_id=task_id, question=question, event_cursor=0, events=[],
                          query=dict(text='', effective_terms=[], signature=[]), candidates=[],
@@ -66,16 +52,7 @@ class DynamicState:
                          readiness='needs_evidence',
                          budget=dict(actions_remaining=50, model_calls_remaining=0, seconds_remaining=0),
                          submission='not_submitted', selected_skill_ids=[])
-        direct = re.fullmatch(r'What (?:type|kind) of publication is (.+?)\?', question, re.I)
-        self.direct_subject = direct[1] if direct else None
-        self.data['requirements'] = [dict(requirement_id='req1',
-            subject=self.direct_subject or question, predicate='publication_type' if direct else 'requested relation',
-            expected_value_type=kind, status='unknown', evidence_ids=[])]
-        compared = re.fullmatch(r'Are (.+?) and (.+?) both (.+?)\?', question, re.I)
-        if compared:
-            self.data['requirements'] = [dict(requirement_id=f'req{i}', subject=subject,
-                predicate=compared[3], expected_value_type='boolean', status='unknown', evidence_ids=[])
-                for i,subject in enumerate(compared.groups()[:2],1)]
+        update_semantics(self)
 
     @property
     def unread(self):
@@ -139,6 +116,9 @@ class DynamicState:
                         raise ValueError('Read ID was not previously discovered')
                     if not isinstance(payload, dict) or payload.get('id') != arg or not all(isinstance(payload.get(k), str) for k in ('title', 'text')):
                         raise ValueError('Read response does not match requested ID/shape')
+                    candidate = next(c for c in self.data['candidates'] if c['doc_id']==arg)
+                    if payload['title'] != candidate['title']:
+                        raise ValueError('Read title differs from discovered document title')
                     if any(r['doc_id'] == arg for r in self.data['reads']):
                         flags.append('repeat_read')
                     else:
@@ -148,6 +128,7 @@ class DynamicState:
                             flags.append('identity_ambiguity')
                         self.data['reads'].append(read)
                         self._extract(read)
+                        self.evidence_index.add(read)
                     event.update(outcome='ok', result_doc_ids=[arg])
                 elif op == 'finish':
                     if row['observation'] != ACK:
@@ -233,26 +214,4 @@ class DynamicState:
                     status='observed', sources=[self._source(read, start, end)])
                 if not any((r['subject'], r['predicate'], r['object']) == (relation['subject'], 'mentions', name) for r in self.data['relations']):
                     self.data['relations'].append(relation)
-        if self.direct_subject and tokens(read['title']) == tokens(self.direct_subject):
-            pattern = re.escape(self.direct_subject) + r'\s+is\s+an?\s+((?:[\w-]+\s+){0,5})(magazine|newspaper|journal|newsletter)\b'
-            match = re.search(pattern, text, re.I)
-            if match and not re.search(r'\b(?:not|formerly|former|fictional)\b', match[1], re.I):
-                rel = dict(relation_id=f"rel{len(self.data['relations'])+1}", subject=self.direct_subject,
-                    predicate='publication_type', object=match[2].lower(), qualifier='explicit present-tense statement',
-                    status='observed', sources=[self._source(read, match.start(), match.end())])
-                self.data['relations'].append(rel)
-                requirement = self.data['requirements'][0]
-                requirement['evidence_ids'].append(rel['relation_id'])
-                values = {r['object'] for r in self.data['relations'] if r['predicate'] == 'publication_type'}
-                if len(values) == 1:
-                    requirement['status'] = 'supported'
-                    self.data['answer_candidate'].update(text=rel['object'], type_matches=True,
-                        evidence_ids=list(requirement['evidence_ids']))
-                    self.data['readiness'] = 'candidate_ready'
-                else:
-                    requirement['status'] = 'conflicted'
-                    for r in self.data['relations']:
-                        if r['predicate'] == 'publication_type':
-                            r['status'] = 'conflicted'
-                    self.data['answer_candidate'].update(text='', type_matches=None, evidence_ids=[])
-                    self.data['readiness'] = 'conflicted'
+        update_semantics(self)
