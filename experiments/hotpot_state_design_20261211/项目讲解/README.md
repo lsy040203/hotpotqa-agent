@@ -7,12 +7,17 @@
 1. [01_阶段任务完成情况.md](01_阶段任务完成情况.md)：对应原 12 步计划，明确交付、证据和剩余事项。
 2. [02_架构与逻辑链路.md](02_架构与逻辑链路.md)：理解模块分工、一次决策的流转与关键约束。
 3. [03_本地复现与验证.md](03_本地复现与验证.md)：准备依赖、执行检查、重放公开轨迹和判断结果。
+4. [04_实现差距与第4步准入条件.md](04_实现差距与第4步准入条件.md)：逐项核对计划与代码，区分实现缺口、接口限制及后续任务，说明少量结构试制与批量训练数据的不同准入要求。
+
+5. [05_语义状态与双视图检索补齐_20261212.md](05_语义状态与双视图检索补齐_20261212.md)：本轮最新架构、12步对应状态、v3合同、真实六题试制与训练准入限制。优先阅读此文了解当前进度。
 
 ## 当前结论
 
-已完成固定问题划分、状态与特征设计合同、CPU 增量状态和 40 维特征首版、动态经验刷新、短指导、行为诊断及离线回放。当前排序仍是固定加权规则；没有训练新 LightGBM，没有生成固定 train 的真实状态与标签，也没有部署服务器或开展新的官方 EM 评测。
+当前已实现有来源的语义关系与桥接/比较槽位、已读证据分块、任务/状态双视图词法RRF、缺口查询、最多3技能的短指导，以及运行时快照和独立标签导出。代码使用v3状态特征合同；旧40维语义版本和19/34维权重不能混用。仍没有新LightGBM、服务器部署或新的官方EM评测。
 
-1,000 条公开轨迹的回放证明了已有记录上的协议兼容性与来源约束，不证明回答正确率提升。实际语义抽取较窄，复杂关系和回答就绪判断仍是主要缺口。
+55项检查和1000条公开轨迹回放通过，证明对应协议和结构行为；公开回放没有语义槽位获支持，不能据此推断回答质量。固定train内已冻结2000题清单，仅运行六题真实工具试制；新版最终1/10槽位有支持，强正例状态候选行从21降至11，无核查负例或可训练排序组，training_ready=false。
+
+01—04保留早期快照与准入要求，其中“尚无双视图/分块/技能上限”的描述已被本轮实现更新。以05及对应版本报告了解当前交付。通用身份消歧、复杂关系、完整就绪判断及官方服务协议接入仍有限制。
 
 ## 关键入口
 
@@ -20,12 +25,12 @@
 | --- | --- |
 | 阶段代码及说明 | [hotpot_improvements_20261211](../../../hotpot_improvements_20261211/README.md) |
 | 原设计与详细答辩说明 | [hotpotQA检索设计12_11.md](../hotpotQA检索设计12_11.md) |
-| 特征合同 | [features.json](../features.json) |
+| 当前特征合同 | [features_v3.json](../../../hotpot_improvements_20261211/contracts/features_v3.json)（历史设计：[features.json](../features.json)） |
 | 运行时状态合同 | [state.schema.json](../state.schema.json) |
 | 独立监督合同 | [supervision.schema.json](../supervision.schema.json) |
 | 冻结技能规格 | [skills.json](../skills.json) |
 | MemSkill 参考范围 | [memskill_reference.md](../memskill_reference.md) |
-| 已保存的完整回放报告 | [public_1000_replay_report.json](../../../hotpot_improvements_20261211/reports/public_1000_replay_report.json) |
+| 当前完整回放报告 | [public_1000_replay_v3_20261212.json](../../../hotpot_improvements_20261211/reports/public_1000_replay_v3_20261212.json) |
 | GitHub 仓库 | [lsy040203/hotpotqa-agent](https://github.com/lsy040203/hotpotqa-agent) |
 
-本文档组对应代码快照 `a59a0ae`，后续架构说明提交为 `e1262db`。历史文档或截图中的旧代码路径 `experiments/hotpot_dynamic_v1/` 已迁移至根目录 `hotpot_improvements_20261211/`。不要使用旧路径直接运行命令。
+早期文档对应代码快照 `a59a0ae` 和说明提交 `e1262db`；本轮实现提交为 `496f7c4`、`2c6400c`、`8334b60`、`99c9133`。历史文档或截图中的旧代码路径 `experiments/hotpot_dynamic_v1/` 已迁移至根目录 `hotpot_improvements_20261211/`。不要使用旧路径直接运行命令。
