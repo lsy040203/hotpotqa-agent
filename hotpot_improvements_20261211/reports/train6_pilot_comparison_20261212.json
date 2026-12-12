@@ -1,0 +1,99 @@
+{
+  "v2": {
+    "status": "structural_pilot_only",
+    "training_ready": false,
+    "driver": "cpu_guidance_policy; actual official search/read, no LLM rollout or EM",
+    "export_version": "runtime-export-v2",
+    "feature_version": "hotpot-dynamic-features-v2",
+    "semantic_version": "hotpot-semantic-rules-v2",
+    "pilot_seed": 20261211,
+    "frozen_pilot_size": 2000,
+    "sampled_questions": 6,
+    "runtime_states": 30,
+    "candidate_rows": 204,
+    "group_reasons": {
+      "empty_candidate_group": 6,
+      "no_verified_comparison_label": 17,
+      "no_annotated_support_retrieved": 5,
+      "all_annotated_support_already_read": 2
+    },
+    "label_counts": {
+      "2": 21,
+      "None": 183
+    },
+    "unknown_slot_fraction": 1.0,
+    "actions": 24,
+    "model_calls": 0,
+    "seconds": 6.852,
+    "limits": [
+      "At most one question per frozen stratum; no generalization claim",
+      "Policy-driven bounded sampling, not successful complete episodes",
+      "No automatically fabricated verified negative or readiness labels",
+      "Call/time budgets stay explicitly unavailable in runtime export",
+      "Batch training remains blocked until semantic and independent label review"
+    ],
+    "final_question_decompositions_supported": 0,
+    "final_supported_slots": 0,
+    "final_total_slots": 6,
+    "final_candidate_ready_tasks": 0
+  },
+  "v3": {
+    "status": "structural_pilot_only",
+    "training_ready": false,
+    "driver": "cpu_guidance_policy; actual official search/read, no LLM rollout or EM",
+    "export_version": "runtime-export-v3",
+    "feature_version": "hotpot-dynamic-features-v3",
+    "semantic_version": "hotpot-semantic-rules-v3",
+    "pilot_seed": 20261211,
+    "frozen_pilot_size": 2000,
+    "sampled_questions": 6,
+    "runtime_states": 30,
+    "candidate_rows": 204,
+    "group_reasons": {
+      "empty_candidate_group": 6,
+      "no_verified_comparison_label": 10,
+      "no_annotated_support_retrieved": 14
+    },
+    "label_counts": {
+      "2": 11,
+      "None": 193
+    },
+    "unknown_slot_fraction": 0.94,
+    "actions": 24,
+    "model_calls": 0,
+    "seconds": 3.985,
+    "limits": [
+      "At most one question per frozen stratum; no generalization claim",
+      "Policy-driven bounded sampling, not successful complete episodes",
+      "No automatically fabricated verified negative or readiness labels",
+      "Call/time budgets stay explicitly unavailable in runtime export",
+      "Batch training remains blocked until semantic and independent label review"
+    ],
+    "final_question_decompositions_supported": 6,
+    "final_supported_slots": 1,
+    "final_total_slots": 10,
+    "final_candidate_ready_tasks": 0
+  },
+  "frozen_pilot": {
+    "version": "frozen-train-pilot-v1",
+    "seed": 20261211,
+    "count": 2000,
+    "source_train_count": 12000,
+    "strata": {
+      "bridge/easy": 323,
+      "bridge/hard": 264,
+      "bridge/medium": 1030,
+      "comparison/easy": 78,
+      "comparison/hard": 65,
+      "comparison/medium": 240
+    }
+  },
+  "comparison_limits": [
+    "Same six frozen train questions, one per stratum; no held-out validation or EM.",
+    "v3 rules were developed using observed text from these train examples. This is a development recheck, not generalization evidence.",
+    "Gap queries changed official search results: candidate/label counts cannot isolate semantic extraction quality.",
+    "Positive candidate rows are repeated state-candidate rows, not unique retrieved documents or recall rate.",
+    "No verified negative labels in either run; neither dataset is ready for ranking training.",
+    "Raw local runtime bodies, labels and question IDs remain under ignored local_samples; this report contains aggregate counts only."
+  ]
+}

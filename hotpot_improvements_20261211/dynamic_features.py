@@ -1,7 +1,7 @@
 """Ordered 40-dimensional contract; only the current state is accepted."""
 from .evidence_state import alias, tokens, signature, comparison
 
-VERSION = 'hotpot-dynamic-features-v2'
+VERSION = 'hotpot-dynamic-features-v3'
 
 
 def jaccard(a, b):

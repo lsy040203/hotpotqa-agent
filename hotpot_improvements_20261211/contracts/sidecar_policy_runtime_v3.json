@@ -1,0 +1,35 @@
+{
+  "version": "oracle-sidecar-policy-v1",
+  "runtime_export": "runtime-export-v3",
+  "feature_version": "hotpot-dynamic-features-v3",
+  "runtime_inputs": [
+    "task question",
+    "completed action/valid/observation prefixes"
+  ],
+  "oracle_inputs": [
+    "offline answer",
+    "annotated support titles",
+    "independent candidate reviews"
+  ],
+  "rank_labels": {
+    "annotated_unread": 2,
+    "reviewed_weak_positive": 1,
+    "independently_verified_negative": 0,
+    "unreviewed_nonannotated": null
+  },
+  "unknown_mask": true,
+  "negative_requires": [
+    "reason",
+    "source"
+  ],
+  "no_positive_policy": "record reason, never inject gold",
+  "group_policy": "full discovered unread group; train only if at least two distinct known labels with positive target",
+  "readiness_policy": "Always unknown until independent entailment review; runtime readiness is not its own supervision",
+  "unavailable_budget_policy": "Explicit budget_known and per-feature availability; zero placeholder is not measured exhaustion",
+  "question_weight": "Each eligible state gets 1 / eligible states for this question; row-weight interpretation must be checked by trainer",
+  "sentence_coverage": "null without raw sentence alignment; never invent coverage from read title",
+  "source_policy": "observed official tool sampling != LLM rollout; record driver separately",
+  "validation_policy": "Apply frozen rules to held-out data without editing skills, retrieval corpus or extraction policies",
+  "semantic_version": "hotpot-semantic-rules-v3",
+  "note": "Same oracle-sidecar-policy-v1 label semantics; versioned runtime binding only. Do not mix v2 and v3 state-derived samples."
+}

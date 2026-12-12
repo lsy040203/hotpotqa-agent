@@ -9,7 +9,7 @@ import re
 
 from .text_utils import alias, same, tokens
 
-VERSION = 'hotpot-semantic-rules-v2'
+VERSION = 'hotpot-semantic-rules-v3'
 CATEGORIES = {'museum', 'university', 'college', 'school', 'company', 'organization',
               'city', 'country', 'village', 'town', 'magazine', 'newspaper', 'journal',
               'newsletter', 'actor', 'actress', 'writer', 'director', 'singer', 'politician'}
@@ -40,6 +40,12 @@ def category(text):
 
 def question_plan(question):
     q = question.strip().rstrip('?').strip()
+    # Decompose qualified train questions without certifying that all their
+    # constraints are answerable by these rules. Scoped predicates are literal
+    # strings in the existing schema, not untracked side information.
+    scoped = scoped_question_plan(q)
+    if scoped is not None:
+        return scoped
     m = re.fullmatch(r'Are (.+?) and (.+?) both (.+)', q, re.I)
     if m and category(m[3]):
         return QuestionPlan([requirement(s, 'entity_type', 'category', i)
@@ -97,6 +103,39 @@ def question_plan(question):
     return QuestionPlan([requirement(question, 'requested relation', kind, 1)], kind)
 
 
+def scoped_question_plan(q):
+    m = re.fullmatch(r'What interstate does (.+?) cross after (.+)', q, re.I)
+    if m:
+        return QuestionPlan([requirement(m[1], 'crosses after '+m[2], 'road', 1)],
+                            'location', 'decomposed_only', supported=True)
+    m = re.fullmatch(r'What river is (?:close to|near) (?:the )?(.+)', q, re.I)
+    if m:
+        return QuestionPlan([requirement(m[1], 'nearby_river', 'river', 1)],
+                            'location', 'direct', supported=True)
+    m = re.fullmatch(r'Which of these (.+?) was also an? (\w+): (.+?) or (.+)', q, re.I)
+    if m and category(m[2]):
+        # The premise does not establish an exclusive choice. Positive type
+        # evidence alone can never prove the other subject lacks that type.
+        return QuestionPlan([requirement(s, 'entity_type/'+category(m[2]), 'category', i)
+            for i,s in enumerate((m[3],m[4]),1)], 'person', 'decomposed_only', supported=True)
+    m = re.fullmatch(r'Which hospital serves (more|fewer) neonatal patients, (.+?) or (.+)', q, re.I)
+    if m:
+        return QuestionPlan([requirement(s,'neonatal_patient_count','number',i)
+            for i,s in enumerate(m.groups()[1:],1)], 'organization',
+            'maximum' if m[1].lower()=='more' else 'minimum', supported=True)
+    m = re.fullmatch(r'Which of the device has the (highest|lowest) number of different functions\s*(.+?) or\s+(.+)', q, re.I)
+    if m:
+        return QuestionPlan([requirement(s.strip(),'function_count','number',i)
+            for i,s in enumerate(m.groups()[1:],1)], 'unknown',
+            'maximum' if m[1].lower()=='highest' else 'minimum', supported=True)
+    m = re.fullmatch(r'The (\d{4} .+? football team) represented .+? in the (\d{4}) college football season, .+? under which head coach, and was (.+)', q, re.I)
+    if m and m[1].startswith(m[2]+' '):
+        return QuestionPlan([requirement(m[1],'head_coach','person',1),
+            requirement('@req1','profile: '+m[3],'person',2)],
+            'person','decomposed_only',supported=True)
+    return None
+
+
 def sentences(text):
     for m in re.finditer(r'\S.*?(?:[.!?](?=\s+[A-Z\"“]|\s*$)|\n+|$)', text, re.S):
         start, end = m.span()
@@ -118,7 +157,8 @@ def extract_relations(read):
     relations = []
     def add(subject, predicate, obj, start, end, qualifier=''):
         subject, obj = clean(subject), clean(obj)
-        if not named(subject) or not obj:
+        season_title = same(subject,read['title']) and re.fullmatch(r'\d{4} .+ football team',subject)
+        if (not named(subject) and not season_title) or not obj:
             return
         # Title qualifier is retained so a disambiguated identity is not erased.
         if same(subject, alias(read['title'])):
@@ -133,9 +173,40 @@ def extract_relations(read):
         line = clean(sentence)
         if UNSAFE.search(line):
             continue
+        # A season-specific title binds a coach only in an explicit local
+        # season sentence. Other years, mixed clauses and shared team aliases
+        # cannot supply this fact.
+        m = re.fullmatch(r'In their \w+ year under head coach ([A-Z][\w .\'-]+), .+', line)
+        season = re.fullmatch(r'(\d{4}) .+ football team', read['title'])
+        if m and season and not re.search(r'\b(?:who|although|but)\b|;', line, re.I):
+            if not any(y != season[1] for y in re.findall(r'\b(?:18|19|20)\d{2}\b', line)):
+                add(read['title'],'head_coach',m[1],start,end)
         # Avoid mixed clauses, relative subjects and unresolved coreference.
         if re.search(r'\b(?:who|which|although|but|according to)\b|;', line, re.I):
             continue
+        # Enumerated occupations do not compete as values of one identity
+        # slot. Attribute-specific positives remain distinct; absence is unknown.
+        m = re.fullmatch(r'(.+?)(?: \(born [^()]+\))? is an? (.+)', line, re.I)
+        if m and not TEMPORAL.search(line):
+            subject, description = m.groups()
+            roles = re.sub(r'\band\b', ',', description, flags=re.I).split(',')
+            role_pattern = r'(?:(?:American|British|Canadian|French|German|Italian|Indian|Australian) )?(actor|actress|writer|film director|director|producer|screenwriter|cinematographer|singer|politician)'
+            matched = [re.fullmatch(role_pattern,r.strip(),re.I) for r in roles if r.strip()]
+            if matched and all(matched):
+                for role in matched:
+                    name = 'director' if role[1].lower()=='film director' else role[1].lower()
+                    add(subject,'entity_type/'+name,name,start,end)
+        # Count predicates encode the population/measurement scope. Total
+        # patients, beds, services and marketing descriptions cannot fill them.
+        for pattern, predicate in [
+            (r'(.+?) serves ([\d,]+) neonatal patients', 'neonatal_patient_count'),
+            (r'(.+?) has ([\d,]+) different functions', 'function_count')]:
+            m = re.fullmatch(pattern,line,re.I)
+            if m and re.fullmatch(r'(?:\d+|\d{1,3}(?:,\d{3})+)',m[2]):
+                add(m[1],predicate,str(int(m[2].replace(',',''))),start,end)
+        m = re.fullmatch(r'(.+?) is (?:close to|near) (?:the )?(.+? River)',line,re.I)
+        if m and named(clean(m[2])):
+            add(m[1],'nearby_river',m[2],start,end)
         passive = [
             (r'(.+?) (?:is|was) (?:operated|run) by (.+)', 'operator'),
             (r'(.+?) was (?:founded|established) by (.+)', 'founder'),
@@ -281,7 +352,8 @@ def update(runtime):
     s['requirements'] = reqs
     s['answer_candidate'] = dict(text='', field_type=plan.field_type, type_matches=None, evidence_ids=[])
     s['readiness'] = 'conflicted' if any(r['status']=='conflicted' for r in reqs) else 'needs_evidence'
-    runtime.semantic_audit = dict(version=VERSION, question_supported=plan.supported, reason=reason,
+    runtime.semantic_audit = dict(version=VERSION, question_supported=plan.supported,
+        answer_rule_supported=plan.supported and plan.mode!='decomposed_only', reason=reason,
         supported_slots=sum(r['status']=='supported' for r in reqs), total_slots=len(reqs))
     if not plan.supported or not reqs or any(r['status']!='supported' for r in reqs):
         return

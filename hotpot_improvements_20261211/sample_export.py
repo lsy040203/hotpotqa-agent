@@ -11,7 +11,7 @@ from pathlib import Path
 from .dynamic_features import VERSION as FEATURE_VERSION, extract
 from .semantic_rules import VERSION as SEMANTIC_VERSION
 
-VERSION = 'runtime-export-v2'
+VERSION = 'runtime-export-v3'
 LABEL_VERSION = 'oracle-sidecar-policy-v1'
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -45,7 +45,8 @@ def build_sidecars(exported, annotation, *, question_split, allowed_ids,
         raise ValueError('Labels require an explicit frozen train/validation split')
     if state_source not in ('observed_rollout','counterfactual_replay','synthetic_fixture'):
         raise ValueError('Unknown sample source')
-    if exported.get('feature_version')!=FEATURE_VERSION or exported.get('export_version')!=VERSION:
+    if (exported.get('feature_version')!=FEATURE_VERSION or exported.get('export_version')!=VERSION
+            or exported.get('semantic_version')!=SEMANTIC_VERSION):
         raise ValueError('Export version mismatch')
     s = exported['state']
     if s['task_id'] not in set(allowed_ids) or annotation.get('task_id')!=s['task_id']:

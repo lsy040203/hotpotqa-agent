@@ -8,7 +8,10 @@ RELATION_TERMS = dict(operator=('operator operated by','operator organization'),
     birth_date=('born date','birth year'),location=('location located in','location'),
     country=('country location','country'),founding_year=('founded year','established'),
     population=('population','population total'),height=('height tall','height'),
-    entity_type=('type','kind'),publication_type=('publication type','magazine journal newspaper'))
+    entity_type=('type','kind'),publication_type=('publication type','magazine journal newspaper'),
+    head_coach=('head coach','coach'), nearby_river=('river near','river bridge'),
+    neonatal_patient_count=('neonatal patients number','neonatal patient count'),
+    function_count=('number different functions','function count'))
 
 
 def proposals(runtime):
@@ -27,7 +30,9 @@ def proposals(runtime):
         if req['predicate']=='requested relation': continue
         evidence = list(req['evidence_ids'])
         evidence += [e for r in s['requirements'] if r['status']=='supported' for e in r['evidence_ids']]
-        for terms in RELATION_TERMS.get(req['predicate'],(req['predicate'],)):
+        predicate = req['predicate']
+        terms_list = ('actor occupation',) if predicate=='entity_type/actor' else RELATION_TERMS.get(predicate,(predicate,))
+        for terms in terms_list:
             offer(req['subject']+' '+terms,req['requirement_id'],dict.fromkeys(evidence),'missing_relation')
     offer(s['question'])
     for e in reversed(s['entities']):

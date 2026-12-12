@@ -185,7 +185,7 @@ def run(path,output,limit=None):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--trajectories',type=Path,default=DEFAULT)
-    parser.add_argument('--output',type=Path,default=Path(__file__).parent/'reports/public_1000_replay_v2_20261212.json')
+    parser.add_argument('--output',type=Path,default=Path(__file__).parent/'reports/public_1000_replay_v3_20261212.json')
     parser.add_argument('--limit',type=int)
     args=parser.parse_args()
     result=run(args.trajectories,args.output,args.limit)
