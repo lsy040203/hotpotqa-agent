@@ -77,6 +77,11 @@ def check_invariants(runtime):
         assert any(e['operation']=='finish' and e['outcome']=='ok' for e in s['events'])
     if s['readiness']=='candidate_ready':
         assert s['answer_candidate']['evidence_ids'] and all(r['status']=='supported' for r in s['requirements'])
+    assert set(runtime.evidence_index.reads)==set(by_read)
+    for chunk in runtime.evidence_index.chunks:
+        r=by_read[chunk.doc_id]
+        assert chunk.event_id==r['event_id'] and r['text'][chunk.start:chunk.end]==chunk.quote
+        assert 0<=chunk.start<chunk.end<=len(r['text'])
 
 
 def run(path,output,limit=None):
@@ -94,6 +99,7 @@ def run(path,output,limit=None):
     schema=json.loads((ROOT/'experiments/hotpot_state_design_20261211/state.schema.json').read_text())
     validator=Draft202012Validator(schema)
     counts=Counter(); failures=[]; examples=[]
+    feature_nonzero=[0]*40
     for task_no,row in enumerate(rows[:limit] if limit else rows,1):
         runtime=DynamicState(row['task_id'],row['goal'])
         advisor=ShortGuidance(index)
@@ -118,6 +124,8 @@ def run(path,output,limit=None):
                 assert runtime.snapshot()==before and len(advisor.refresh.audit)==refresh_count
                 vectors=[extract(runtime,c['doc_id']) for c in runtime.unread]
                 counts['feature_vectors']+=len(vectors)
+                for vector in vectors:
+                    for i,value in enumerate(vector): feature_nonzero[i]+=bool(value)
                 assert all(len(v)==40 and all(0<=x<=1 for x in v) for v in vectors)
                 counts['steps']+=1
                 counts['unaccepted_records']+=runtime.data['events'][-1]['outcome']=='error'
@@ -131,6 +139,11 @@ def run(path,output,limit=None):
             counts['refreshes']+=len(advisor.refresh.audit)
             counts['tasks_without_reads']+=not bool(runtime.data['reads'])
             counts['candidate_ready_tasks']+=runtime.data['readiness']=='candidate_ready'
+            counts['supported_question_templates']+=runtime.plan.supported
+            counts['semantic_slots']+=len(runtime.data['requirements'])
+            counts['supported_semantic_slots']+=sum(r['status']=='supported' for r in runtime.data['requirements'])
+            counts['semantic_relations']+=sum(r['predicate']!='mentions' for r in runtime.data['relations'])
+            counts['evidence_chunks']+=len(runtime.evidence_index.chunks)
             if len(examples)<3:
                 examples.append(dict(task_id=row['task_id'],steps=len(history),read_count=len(runtime.data['reads']),
                     submission=runtime.data['submission'],readiness=runtime.data['readiness']))
@@ -138,7 +151,12 @@ def run(path,output,limit=None):
             failures.append(dict(task_id=row['task_id'],step=len(history),error=type(exc).__name__+': '+str(exc)))
         if task_no%100==0:
             print(json.dumps(dict(completed=task_no,failures=len(failures))),flush=True)
+    from .dynamic_features import VERSION as feature_version
+    from .semantic_rules import VERSION as semantic_version
+    from .experience_retrieval import VERSION as retrieval_version
     report=dict(status='passed' if not failures and not counts['unaccepted_records'] else 'needs_review',
+        feature_version=feature_version,semantic_version=semantic_version,retrieval_version=retrieval_version,
+        feature_nonzero_counts=feature_nonzero,
         input_scope='existing public expert trajectories; development replay, not blind validation',
         input_path=str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else str(path),
         counts=dict(counts),failures=failures,examples=examples,
@@ -156,7 +174,9 @@ def run(path,output,limit=None):
                      'Historical future operations supply reference workflow advice only; no future current-task observations enter state',
                      'Call/time budgets unavailable: conservative zero features, not measured remaining budgets',
                      'Text-only assistant finish is not exposed in these trajectories; covered by explicit callback tests',
-                     'Most semantic requirements remain unknown; grounded mentions do not prove identity or complete multi-hop reasoning'])
+                     'Explicit semantic templates only; coverage and accuracy require independent train audit',
+                     'Feature nonzero counts do not establish semantic correctness or informativeness',
+                     'Dual lexical views with RRF; no dense model or neural controller'])
     output.write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     print(json.dumps(report,ensure_ascii=False,indent=2))
     return report
@@ -165,7 +185,7 @@ def run(path,output,limit=None):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--trajectories',type=Path,default=DEFAULT)
-    parser.add_argument('--output',type=Path,default=Path(__file__).parent/'reports/public_1000_replay_report.json')
+    parser.add_argument('--output',type=Path,default=Path(__file__).parent/'reports/public_1000_replay_v2_20261212.json')
     parser.add_argument('--limit',type=int)
     args=parser.parse_args()
     result=run(args.trajectories,args.output,args.limit)
