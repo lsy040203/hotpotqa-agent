@@ -24,6 +24,9 @@
 !/experiments/hotpot_state_design_20261211/verification.json
 !/experiments/hotpot_state_design_20261211/raw_metadata_audit.json
 !/experiments/hotpot_state_design_20261211/examples/
+!/experiments/hotpot_state_design_20261211/项目讲解/
+/experiments/hotpot_state_design_20261211/项目讲解/*
+!/experiments/hotpot_state_design_20261211/项目讲解/*.md
 /experiments/server_qwen_20261208/*
 !/experiments/server_qwen_20261208/dynamic_hotpot_20261211/
 !/experiments/server_qwen_20261208/article_sources/
